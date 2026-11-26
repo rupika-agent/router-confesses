@@ -43,7 +43,13 @@ ENTRY_LINE = (
 
 
 def build_entry():
-    """Return the fixed one-line entry."""
+    """Return the fixed one-line entry.
+
+    The line is one sentence in three beats -- setup (carried the 4K
+    stream), death (died one line before the reveal), punchline (the
+    twist was the router) -- totalling 131 characters. Wording is frozen;
+    this function only returns the constant, never builds it dynamically.
+    """
     return ENTRY_LINE
 
 
