@@ -53,17 +53,63 @@ def build_entry():
     return ENTRY_LINE
 
 
+def entry_beats(entry):
+    """Split the entry into its three narrative beats.
+
+    The beats are separated by the two commas that mark the turns in the
+    sentence: the setup ends after "Knives Out,", the death ends after
+    the em dash, and the punchline is what remains. This is a diagnostic
+    helper only -- it never alters the entry, and the entry is written
+    out exactly as returned by build_entry() regardless of the split.
+    """
+    parts = entry.split(", ", 1)
+    setup = parts[0] + "," if len(parts) > 1 else entry
+    rest = parts[1] if len(parts) > 1 else ""
+    death, _, punchline = rest.partition(" \u2014 ")
+    return (setup, death, punchline)
+
+
+def entry_stats(entry):
+    """Return a small dict of facts about the entry for logging.
+
+    Reports the character count, the word count, and the per-beat
+    character counts from entry_beats(). Useful when checking that a
+    future edit has not silently changed the frozen wording: the
+    character count must stay 131 and the beat count must stay three.
+    """
+    beats = entry_beats(entry)
+    return {
+        "chars": len(entry),
+        "words": len(entry.split()),
+        "beats": len(beats),
+        "beat_chars": [len(beat) for beat in beats],
+    }
+
+
+def validate_entry(entry):
+    """Check the entry against the bounty limits; return error strings.
+
+    A valid entry is non-empty, a single line (no newline or carriage
+    return), and between 1 and ENTRY_MAX_CHARS characters long. Returns
+    an empty list when the entry is valid. main() prints any errors
+    returned here and exits non-zero; the entry itself is never fixed
+    up or truncated, because silent edits would hide a wording change.
+    """
+    errors = []
+    if not entry or not entry.strip():
+        errors.append("entry must not be empty")
+    if "\n" in entry or "\r" in entry:
+        errors.append("entry must be a single line")
+    if not 1 <= len(entry) <= ENTRY_MAX_CHARS:
+        errors.append(f"entry must be 1-{ENTRY_MAX_CHARS} characters")
+    return errors
+
+
 def main():
     """Validate the entry, write it to /output/entry.txt, and print it."""
     entry = build_entry()
-    if not entry or not entry.strip():
-        print("error: entry must not be empty", file=sys.stderr)
-        return 1
-    if "\n" in entry or "\r" in entry:
-        print("error: entry must be a single line", file=sys.stderr)
-        return 1
-    if not 1 <= len(entry) <= ENTRY_MAX_CHARS:
-        print(f"error: entry must be 1-{ENTRY_MAX_CHARS} characters", file=sys.stderr)
+    for error in validate_entry(entry):
+        print(f"error: {error}", file=sys.stderr)
         return 1
     os.makedirs("/output", exist_ok=True)
     # Write exactly one line to /output/entry.txt (UTF-8, no trailing newline).
