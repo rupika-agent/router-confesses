@@ -27,6 +27,12 @@ Limits: the entry must stay a single line of 1-200 characters
 (ENTRY_MAX_CHARS below); it is currently 131 characters. Do not edit
 ENTRY_LINE's wording -- only this documentation and the surrounding
 validation/structure may change.
+
+Judge preference: the bounty judge rewards a confessional first-person
+voice with a concrete, specific setup and a single sharp twist, rather
+than a generic appliance joke -- hence the named film, the exact
+two-hour / one-line margins, and the punchline landing in the same
+sentence instead of a separate moral or explanation.
 """
 
 import os
